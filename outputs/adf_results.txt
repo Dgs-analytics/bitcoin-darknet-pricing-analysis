@@ -1,0 +1,6 @@
+AUGMENTED DICKEY-FULLER RESULTS
+============================================================
+Darknet Level: p=0.0000, Stationary=True
+BTC Level: p=0.3916, Stationary=False
+Darknet 1st Diff: p=0.0000, Stationary=True
+BTC 1st Diff: p=0.0000, Stationary=True

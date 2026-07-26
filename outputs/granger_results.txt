@@ -1,0 +1,23 @@
+GRANGER CAUSALITY TEST RESULTS
+============================================================
+
+TEST A: BTC → Darknet Listing Price
+----------------------------------------
+Lag 1: F=6.5329, p=0.0113, Significant=True
+Lag 2: F=5.5216, p=0.0046, Significant=True
+Lag 3: F=3.9792, p=0.0088, Significant=True
+Lag 4: F=2.9939, p=0.0199, Significant=True
+
+TEST B: Darknet Listing Price → BTC
+----------------------------------------
+Lag 1: F=0.0034, p=0.9536, Significant=False
+Lag 2: F=0.1959, p=0.8223, Significant=False
+Lag 3: F=0.5654, p=0.6384, Significant=False
+Lag 4: F=0.9295, p=0.4479, Significant=False
+
+FINAL VERDICT
+============================================================
+✓ CLEAN ONE-WAY CAUSALITY CONFIRMED
+  BTC price Granger-causes darknet listing prices.
+  Darknet prices do NOT Granger-cause BTC prices.
+  Vendors actively monitor and respond to BTC market movements.

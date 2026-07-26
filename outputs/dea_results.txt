@@ -1,0 +1,15 @@
+DEA EFFICIENCY SCORES BY PRODUCT CATEGORY
+============================================================
+
+              DEA_Score  mean_price  mean_rating  count
+Cat_Simple                                             
+eBooks           1.0000      0.1126       4.6092   3083
+Prescription     0.3535      0.7451       4.4915   5560
+Steroids         0.2974      0.8772       4.5417   2777
+Other            0.0903      1.4502       4.4424   2871
+Cannabis         0.0871      1.7960       4.6240  30799
+Psychedelics     0.0777      1.7128       4.5267   8323
+Benzos           0.0558      1.8284       4.4615   5383
+Opioids          0.0458      1.9406       4.4717   6819
+Stimulants       0.0111      2.5685       4.4266  12817
+Ecstasy          0.0000      3.2209       4.5585  14915
