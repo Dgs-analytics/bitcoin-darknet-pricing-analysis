@@ -18,8 +18,24 @@ from granger_causality import run_granger_test, save_results as save_granger
 from pca_analysis import run_pca, plot_variance, save_results as save_pca
 from dea_efficiency import run_dea, plot_dea, save_results as save_dea
 
+def check_data_files():
+    """Check data files exist before running analysis"""
+    missing = []
+    if not os.path.exists('data/Agora_Cleaned_Final.xlsx'):
+        missing.append('Agora_Cleaned_Final.xlsx')
+    if not os.path.exists('data/BTC_Price_Formatted.xlsx'):
+        missing.append('BTC_Price_Formatted.xlsx')
+    if missing:
+        print("\n❌ ERROR: Missing data files:")
+        for f in missing:
+            print(f"   — {f} not found in data/ folder")
+        print("\nPlease add the required files to the data/ folder and try again.")
+        sys.exit(1)
+    print("✓ Data files verified")
 
 def main():
+    check_data_files()
+    print("\n" + "=" * 60)
     print("\n" + "=" * 60)
     print("BITCOIN DARKNET PRICING ANALYSIS — FULL PIPELINE")
     print("=" * 60)
