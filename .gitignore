@@ -1,3 +1,27 @@
-__pycache__/ 
-*.pyc 
-.vscode/ 
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+
+# VS Code
+.vscode/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Data files — too large for GitHub
+# data/*.xlsx
+# data/*.csv
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+venv/
+env/
