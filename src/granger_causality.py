@@ -48,6 +48,9 @@ def run_granger_test(merged_df, max_lag=4):
     results_log.append("TEST A: BTC → Darknet Listing Price\n")
     results_log.append("-" * 40 + "\n")
 
+    import warnings
+    with warnings.catch_warnings():
+     warnings.simplefilter("ignore")
     gc_btc_to_dark = grangercausalitytests(
         data[['d_listing', 'd_btc']],
         maxlag=max_lag,
@@ -76,6 +79,8 @@ def run_granger_test(merged_df, max_lag=4):
     results_log.append("\nTEST B: Darknet Listing Price → BTC\n")
     results_log.append("-" * 40 + "\n")
 
+    with warnings.catch_warnings():
+     warnings.simplefilter("ignore")
     gc_dark_to_btc = grangercausalitytests(
         data[['d_btc', 'd_listing']],
         maxlag=max_lag,
