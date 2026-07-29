@@ -58,6 +58,20 @@ underground commerce.
 
 ## Key Results
 
+## Visualizations
+
+### PCA — Variance Analysis
+![PCA Variance](outputs/charts/pca_variance.png)
+
+### DEA — Pricing Efficiency
+![DEA Efficiency](outputs/charts/dea_efficiency.png)
+
+### Granger Causality
+![Granger Causality](outputs/charts/granger_causality.png)
+
+### VAR Lag Selection
+![VAR Lag Selection](outputs/charts/var_lag_selection.png)
+
 ### Granger Causality — Core Finding
 
 **BTC price → Darknet listing prices:**
