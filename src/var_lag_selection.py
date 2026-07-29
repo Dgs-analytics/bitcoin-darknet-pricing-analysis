@@ -9,6 +9,7 @@ import numpy as np
 from statsmodels.tsa.api import VAR
 import sys
 import os
+import matplotlib.pyplot as plt
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from data_loader import load_agora, load_btc, merge_datasets
@@ -74,6 +75,144 @@ def save_results(hqic_lag, lag_results):
         f.write(f"\n\nSELECTED LAG ORDER: {hqic_lag} (HQIC criterion)\n")
     print("Results saved to outputs/var_lag_results.txt")
 
+def plot_var(lag_results):
+    """Premium VAR lag selection chart"""
+    os.makedirs('outputs/charts', exist_ok=True)
+
+    import matplotlib.pyplot as plt
+    import matplotlib.patches as mpatches
+
+    BG      = '#060D1F'
+    CARD    = '#0B1829'
+    TEXT    = '#C8DFF0'
+    SUBTEXT = '#4A7A9B'
+    GRID    = '#0D1E35'
+    CYAN    = '#4FC3F7'
+    CORAL   = '#F06292'
+    MINT    = '#4DB6AC'
+
+    lags = list(range(0, 11))
+
+    aic_vals  = [lag_results.ics['aic'][i]  for i in lags]
+    bic_vals  = [lag_results.ics['bic'][i]  for i in lags]
+    hqic_vals = [lag_results.ics['hqic'][i] for i in lags]
+
+    opt_aic  = lag_results.aic
+    opt_bic  = lag_results.bic
+    opt_hqic = lag_results.hqic
+
+    fig, ax = plt.subplots(figsize=(16, 7))
+    fig.patch.set_facecolor(BG)
+    ax.set_facecolor(CARD)
+
+    fig.suptitle(
+        'VAR Lag Order Selection — Information Criteria',
+        color=TEXT, fontsize=16, fontweight='bold',
+        y=1.01, fontfamily='monospace'
+    )
+
+    lines = [
+        ('AIC',  aic_vals,  CYAN,  opt_aic,  '--'),
+        ('BIC',  bic_vals,  CORAL, opt_bic,  '-.'),
+        ('HQIC', hqic_vals, MINT,  opt_hqic, '-'),
+    ]
+
+    y_all = aic_vals + bic_vals + hqic_vals
+    y_min = min(y_all) - 0.05
+    y_max = max(y_all) + 0.12
+
+    for label, vals, color, opt_lag, style in lines:
+        # Glow
+        for lw, alpha in [(8, 0.04), (4, 0.10)]:
+            ax.plot(lags, vals, color=color,
+                    linewidth=lw, alpha=alpha,
+                    zorder=2, linestyle=style)
+        # Main line
+        ax.plot(lags, vals, color=color,
+                linewidth=1.8, alpha=0.9,
+                zorder=3, linestyle=style,
+                label=f'{label}  —  optimal lag = {opt_lag}')
+
+        # Small data points
+        ax.scatter(lags, vals, color=color,
+                   s=30, zorder=4, alpha=0.6,
+                   edgecolors=BG, linewidths=0.8)
+
+        # Optimal point — glowing circle
+        opt_val = vals[opt_lag]
+        ax.scatter(opt_lag, opt_val,
+                   color=color, s=300,
+                   alpha=0.15, zorder=5)
+        ax.scatter(opt_lag, opt_val,
+                   color=BG, s=80, zorder=6,
+                   edgecolors=color, linewidths=2.5)
+
+        # Clean label above optimal point
+        # Offset each label differently to avoid overlap
+        offsets = {'AIC': 0.055, 'BIC': 0.055, 'HQIC': 0.055}
+        ax.annotate(
+            f'{label} min\nlag={opt_lag}',
+            xy=(opt_lag, opt_val),
+            xytext=(opt_lag + 0.4, opt_val + offsets[label]),
+            color=color, fontsize=8.5,
+            fontweight='bold', fontfamily='monospace',
+            arrowprops=dict(
+                arrowstyle='-',
+                color=color, alpha=0.4,
+                lw=0.8
+            ),
+            zorder=7
+        )
+
+    # Selected lag line
+    selected_val = hqic_vals[opt_hqic]
+    ax.axvline(x=opt_hqic, color=MINT,
+               linestyle='--', linewidth=1.0,
+               alpha=0.35, zorder=1)
+
+    # Selected lag label at top
+    ax.text(opt_hqic, y_max - 0.02,
+            f'Selected\nLag = {opt_hqic}',
+            color=MINT, fontsize=9,
+            fontweight='bold',
+            fontfamily='monospace',
+            ha='center', va='top',
+            bbox=dict(boxstyle='round,pad=0.3',
+                      facecolor=CARD,
+                      edgecolor=MINT,
+                      alpha=0.7,
+                      linewidth=0.8))
+
+    ax.set_xlim(-0.3, 10.5)
+    ax.set_ylim(y_min, y_max)
+    ax.set_xlabel('Lag Order', color=SUBTEXT, fontsize=11)
+    ax.set_ylabel('Information Criterion Score',
+                  color=SUBTEXT, fontsize=11)
+    ax.set_xticks(lags)
+    ax.set_xticklabels([str(l) for l in lags],
+                       color=TEXT, fontsize=10,
+                       fontfamily='monospace')
+    ax.tick_params(axis='y', colors=SUBTEXT, labelsize=9)
+    ax.yaxis.grid(True, color=GRID,
+                  linewidth=0.4, alpha=0.5, zorder=0)
+    ax.xaxis.grid(True, color=GRID,
+                  linewidth=0.3, alpha=0.3, zorder=0)
+    ax.set_axisbelow(True)
+    for spine in ax.spines.values():
+        spine.set_color(GRID)
+        spine.set_linewidth(0.4)
+
+    ax.legend(facecolor=CARD, edgecolor=GRID,
+              labelcolor=TEXT, fontsize=10,
+              loc='upper right',
+              framealpha=0.8)
+
+    plt.tight_layout(rect=[0, 0, 1, 0.97])
+    plt.savefig('outputs/charts/var_lag_selection.png',
+                dpi=180, bbox_inches='tight',
+                facecolor=BG)
+    plt.close()
+    print("Chart saved to outputs/charts/var_lag_selection.png")
 
 if __name__ == "__main__":
     print("=" * 60)
@@ -91,5 +230,6 @@ if __name__ == "__main__":
 
     # Save results
     save_results(optimal_lag, results)
+    plot_var(results)
 
     print(f"\nThis lag value ({optimal_lag}) will be used in Granger Causality testing.")

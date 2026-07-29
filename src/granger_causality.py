@@ -9,6 +9,7 @@ import numpy as np
 from statsmodels.tsa.stattools import grangercausalitytests
 import sys
 import os
+import matplotlib.pyplot as plt
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from data_loader import load_agora, load_btc, merge_datasets
@@ -130,7 +131,7 @@ def run_granger_test(merged_df, max_lag=4):
     print(verdict)
     results_log.append(verdict + "\n")
 
-    return any_significant_a, any_significant_b, results_log
+    return any_significant_a, any_significant_b, results_log, gc_btc_to_dark, gc_dark_to_btc
 
 
 def save_results(results_log):
@@ -140,7 +141,135 @@ def save_results(results_log):
         f.writelines(results_log)
     print("\nResults saved to outputs/granger_results.txt")
 
+def plot_granger(gc_btc_to_dark, gc_dark_to_btc, max_lag=4):
+    """Premium Granger causality visualization"""
+    os.makedirs('outputs/charts', exist_ok=True)
 
+    BG      = '#060D1F'
+    CARD    = '#0B1829'
+    TEXT    = '#C8DFF0'
+    SUBTEXT = '#4A7A9B'
+    GRID    = '#0D1E35'
+    MINT    = '#4DB6AC'
+    CORAL   = '#F06292'
+    CYAN    = '#4FC3F7'
+    VIOLET  = '#9575CD'
+
+    lags = list(range(1, max_lag + 1))
+
+    f_btc  = [gc_btc_to_dark[l][0]['ssr_ftest'][0] for l in lags]
+    p_btc  = [gc_btc_to_dark[l][0]['ssr_ftest'][1] for l in lags]
+    f_dark = [gc_dark_to_btc[l][0]['ssr_ftest'][0] for l in lags]
+    p_dark = [gc_dark_to_btc[l][0]['ssr_ftest'][1] for l in lags]
+
+    fig, axes = plt.subplots(1, 2, figsize=(16, 6))
+    fig.patch.set_facecolor(BG)
+    fig.suptitle(
+        'Granger Causality Analysis — BTC ↔ Darknet Pricing',
+        color=TEXT, fontsize=16, fontweight='bold',
+        y=1.02, fontfamily='monospace'
+    )
+
+    datasets = [
+        ('BTC → Darknet Prices', f_btc, p_btc, MINT, CORAL, axes[0]),
+        ('Darknet Prices → BTC', f_dark, p_dark, MINT, CORAL, axes[1]),
+    ]
+
+    for title, f_vals, p_vals, sig_color, nonsig_color, ax in datasets:
+        ax.set_facecolor(CARD)
+        ax.set_title(title, color=TEXT, fontsize=13,
+                     fontweight='bold', pad=14,
+                     fontfamily='monospace')
+
+        lag_labels = [f'Lag {l}' for l in lags]
+        f_max = max(max(f_btc), max(f_dark), 1)
+
+        for i, (lag, f, p) in enumerate(
+                zip(lag_labels, f_vals, p_vals)):
+
+            sig = p < 0.05
+            color = sig_color if sig else nonsig_color
+
+            # Normalised F-stat width (0-1 scale)
+            bar_width = f / f_max
+
+            # Background track
+            ax.barh(i, 1.0, color=GRID,
+                    height=0.55, alpha=0.4,
+                    zorder=1)
+
+            # Glow layers
+            for bw, alpha in [(0.03, 0.08), (0.015, 0.15)]:
+                ax.barh(i, bar_width + bw,
+                        color=color, height=0.65,
+                        alpha=alpha, zorder=2)
+
+            # Main bar
+            ax.barh(i, bar_width, color=color,
+                    height=0.4, alpha=0.85, zorder=3)
+
+            # Dot at end
+            ax.scatter(bar_width, i,
+                       s=80, color=BG, zorder=5,
+                       edgecolors=color,
+                       linewidths=2)
+
+            # Lag label left
+            ax.text(-0.02, i, lag,
+                    va='center', ha='right',
+                    color=TEXT, fontsize=10,
+                    fontweight='bold',
+                    fontfamily='monospace')
+
+            # Stats right
+            sig_label = '✓ SIG' if sig else '✗ n.s.'
+            ax.text(1.02, i,
+                    f'F={f:.2f}  p={p:.4f}  {sig_label}',
+                    va='center', ha='left',
+                    color=color, fontsize=9,
+                    fontweight='bold',
+                    fontfamily='monospace')
+
+        # Threshold line at p=0.05 → 1-p=0.95
+        ax.axvline(x=0.95, color=CYAN,
+                   linestyle='--', linewidth=1.0,
+                   alpha=0.4, label='p=0.05 threshold')
+
+        ax.set_xlim(-0.15, 1.0)
+        ax.set_ylim(-0.8, len(lags) - 0.2)
+        ax.set_yticks([])
+        ax.set_xlabel(
+            'Normalised F-statistic (higher = stronger effect)',
+            color=SUBTEXT, fontsize=10
+        )
+        ax.tick_params(axis='x', colors=SUBTEXT, labelsize=9)
+        ax.xaxis.grid(True, color=GRID,
+                      linewidth=0.4, alpha=0.5, zorder=0)
+        ax.set_axisbelow(True)
+        for spine in ax.spines.values():
+            spine.set_color(GRID)
+            spine.set_linewidth(0.4)
+
+        import matplotlib.patches as mpatches
+        legend_elements = [
+            mpatches.Patch(color=MINT,
+                           label='Significant (p < 0.05)',
+                           alpha=0.8),
+            mpatches.Patch(color=CORAL,
+                           label='Not significant (p ≥ 0.05)',
+                           alpha=0.8),
+        ]
+        ax.legend(handles=legend_elements,
+                  facecolor=CARD, edgecolor=GRID,
+                  labelcolor=TEXT, fontsize=9,
+                  loc='lower right')
+
+    plt.tight_layout(rect=[0, 0, 1, 0.95])
+    plt.savefig('outputs/charts/granger_causality.png',
+                dpi=180, bbox_inches='tight',
+                facecolor=BG)
+    plt.close()
+    print("Chart saved to outputs/charts/granger_causality.png")
 if __name__ == "__main__":
     print("=" * 60)
     print("GRANGER CAUSALITY ANALYSIS")
@@ -152,7 +281,8 @@ if __name__ == "__main__":
     merged = merge_datasets(agora, btc)
 
     # Run tests
-    sig_a, sig_b, results_log = run_granger_test(merged, max_lag=4)
+    sig_a, sig_b, results_log, gc_btc, gc_dark = run_granger_test(merged, max_lag=4)
 
     # Save results
     save_results(results_log)
+    plot_granger(gc_btc, gc_dark, max_lag=4)

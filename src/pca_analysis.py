@@ -88,38 +88,150 @@ def run_pca(agora_df, btc_df):
 
     return pca, loadings, pca_df, scaler
 
-
 def plot_variance(pca):
-    """Creates and saves a scree plot"""
+    """Premium dashboard styled PCA visualization"""
     os.makedirs('outputs/charts', exist_ok=True)
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
+    BG      = '#060D1F'
+    CARD    = '#0A1628'
+    CYAN    = '#00F5FF'
+    VIOLET  = '#B44FFF'
+    MINT    = '#00FF9F'
+    CORAL   = '#FF6B6B'
+    PINK    = '#FF69B4'
+    TEXT    = '#E8F4FD'
+    SUBTEXT = '#5A8FAA'
+    GRID    = '#0F2040'
 
-    # Scree plot
     components = [f'PC{i+1}' for i in range(5)]
-    variance = pca.explained_variance_ratio_ * 100
-    ax1.bar(components, variance, color='steelblue', edgecolor='navy')
-    ax1.set_title('Variance Explained by Each Component', fontsize=13)
-    ax1.set_xlabel('Principal Component')
-    ax1.set_ylabel('Variance Explained (%)')
-    for i, v in enumerate(variance):
-        ax1.text(i, v + 0.3, f'{v:.1f}%', ha='center', fontsize=10)
+    bar_colors = [CYAN, VIOLET, MINT, CORAL, PINK]
+    variance   = pca.explained_variance_ratio_ * 100
+    cumvar     = np.cumsum(variance)
 
-    # Cumulative variance
-    cumvar = np.cumsum(variance)
-    ax2.plot(components, cumvar, marker='o', color='steelblue', linewidth=2)
-    ax2.axhline(y=80, color='red', linestyle='--', alpha=0.7, label='80% threshold')
-    ax2.set_title('Cumulative Variance Explained', fontsize=13)
-    ax2.set_xlabel('Principal Component')
-    ax2.set_ylabel('Cumulative Variance (%)')
-    ax2.legend()
-    ax2.set_ylim(0, 105)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 7))
+    fig.patch.set_facecolor(BG)
+    fig.suptitle(
+        'Principal Component Analysis — Agora Darknet Market',
+        color=TEXT, fontsize=16, fontweight='bold', y=1.02,
+        fontfamily='monospace'
+    )
+
+    # ── LEFT: Gradient bars with glow ─────────────────────
+    ax1.set_facecolor(CARD)
+    ax1.set_title('Variance Explained per Component',
+                  color=TEXT, fontsize=12, fontweight='bold',
+                  pad=14, fontfamily='monospace')
+
+    for i, (var, color) in enumerate(zip(variance, bar_colors)):
+        # Dark to color gradient bar
+        grad = np.linspace(0.2, 1.0, 256).reshape(256, 1)
+        cmap = plt.cm.colors.LinearSegmentedColormap.from_list(
+            '', ['#060D1F', color])
+        ax1.imshow(grad, extent=[i-0.32, i+0.32, 0, var],
+                   aspect='auto', origin='lower',
+                   cmap=cmap, alpha=0.95, zorder=2)
+
+        # Outer glow — wide faint line
+        ax1.plot([i-0.32, i+0.32], [var, var],
+                 color=color, linewidth=8,
+                 alpha=0.2, zorder=3, solid_capstyle='round')
+        # Mid glow
+        ax1.plot([i-0.32, i+0.32], [var, var],
+                 color=color, linewidth=4,
+                 alpha=0.4, zorder=3, solid_capstyle='round')
+        # Sharp top edge
+        ax1.plot([i-0.32, i+0.32], [var, var],
+                 color=color, linewidth=1.5,
+                 alpha=1.0, zorder=4, solid_capstyle='round')
+
+        # Value label with matching color
+        ax1.text(i, var + 0.5, f'{var:.1f}%',
+                 ha='center', color=color,
+                 fontsize=11, fontweight='bold',
+                 fontfamily='monospace', zorder=5)
+
+    ax1.set_xticks(range(5))
+    ax1.set_xticklabels(components, color=TEXT,
+                        fontsize=11, fontfamily='monospace')
+    ax1.set_ylabel('Variance Explained (%)',
+                   color=SUBTEXT, fontsize=10)
+    ax1.tick_params(axis='y', colors=SUBTEXT, labelsize=9)
+    ax1.set_xlim(-0.6, 4.6)
+    ax1.set_ylim(0, max(variance) + 5)
+    ax1.yaxis.grid(True, color=GRID,
+                   linewidth=0.5, alpha=0.8, zorder=0)
+    ax1.set_axisbelow(True)
+    for spine in ax1.spines.values():
+        spine.set_color(GRID)
+        spine.set_linewidth(0.5)
+
+    # ── RIGHT: Atmospheric area + glowing line ─────────────
+    ax2.set_facecolor(CARD)
+    ax2.set_title('Cumulative Variance Explained',
+                  color=TEXT, fontsize=12, fontweight='bold',
+                  pad=14, fontfamily='monospace')
+
+    x = np.arange(len(components))
+    x_smooth = np.linspace(0, len(components)-1, 300)
+    cumvar_smooth = np.interp(x_smooth, x, cumvar)
+
+    # Deep atmospheric fills — layered
+    ax2.fill_between(x_smooth, cumvar_smooth,
+                     alpha=0.03, color=CYAN, zorder=1)
+    ax2.fill_between(x_smooth, cumvar_smooth * 0.95,
+                     alpha=0.05, color=CYAN, zorder=1)
+    ax2.fill_between(x_smooth, cumvar_smooth * 0.85,
+                     alpha=0.07, color=VIOLET, zorder=1)
+    ax2.fill_between(x_smooth, cumvar_smooth * 0.6,
+                     alpha=0.10, color=VIOLET, zorder=1)
+    ax2.fill_between(x_smooth, cumvar_smooth * 0.3,
+                     alpha=0.15, color=VIOLET, zorder=1)
+
+    # Glowing line — 3 layers
+    for lw, alpha in [(10, 0.05), (5, 0.15), (2, 0.5), (1, 1.0)]:
+        ax2.plot(x_smooth, cumvar_smooth,
+                 color=CYAN, linewidth=lw,
+                 alpha=alpha, zorder=2)
+
+    # 80% threshold
+    ax2.axhline(y=80, color=CORAL, linestyle='--',
+                linewidth=1.2, alpha=0.7, zorder=3,
+                label='80% threshold')
+
+    # Data points with glow
+    for xi, yi in zip(x, cumvar):
+        # Outer glow dot
+        ax2.scatter(xi, yi, color=CYAN, s=200,
+                    alpha=0.15, zorder=4)
+        # Inner dot
+        ax2.scatter(xi, yi, color=BG, s=60,
+                    zorder=5, edgecolors=VIOLET,
+                    linewidths=2)
+        ax2.text(xi + 0.05, yi + 2.8, f'{yi:.1f}%',
+                 ha='center', color=TEXT,
+                 fontsize=10, fontweight='bold',
+                 fontfamily='monospace')
+
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(components, color=TEXT,
+                        fontsize=11, fontfamily='monospace')
+    ax2.set_ylabel('Cumulative Variance (%)',
+                   color=SUBTEXT, fontsize=10)
+    ax2.tick_params(axis='y', colors=SUBTEXT, labelsize=9)
+    ax2.set_ylim(0, 118)
+    ax2.yaxis.grid(True, color=GRID,
+                   linewidth=0.5, alpha=0.8, zorder=0)
+    for spine in ax2.spines.values():
+        spine.set_color(GRID)
+        spine.set_linewidth(0.5)
+    ax2.legend(facecolor=CARD, edgecolor=GRID,
+               labelcolor=TEXT, fontsize=10)
 
     plt.tight_layout()
-    plt.savefig('outputs/charts/pca_variance.png', dpi=150, bbox_inches='tight')
+    plt.savefig('outputs/charts/pca_variance.png', dpi=180,
+                bbox_inches='tight', facecolor=BG)
     plt.close()
     print("Chart saved to outputs/charts/pca_variance.png")
-
 
 def save_results(loadings):
     """Saves PCA results to outputs folder"""

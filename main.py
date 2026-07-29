@@ -13,7 +13,7 @@ sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'src'))
 
 from data_loader import load_agora, load_btc, merge_datasets
 from stationarity_test import run_adf_test, save_results as save_adf
-from var_lag_selection import select_lag_order, save_results as save_var
+from var_lag_selection import select_lag_order, save_results as save_var, plot_var
 from granger_causality import run_granger_test, save_results as save_granger
 from pca_analysis import run_pca, plot_variance, save_results as save_pca
 from dea_efficiency import run_dea, plot_dea, save_results as save_dea
@@ -62,14 +62,17 @@ def main():
     print("-" * 40)
     optimal_lag, var_results = select_lag_order(merged)
     save_var(optimal_lag, var_results)
+    plot_var(var_results)
 
     # --------------------------------------------------------
     # STAGE 4: Granger causality
     # --------------------------------------------------------
     print("\n[4/6] GRANGER CAUSALITY TEST...")
     print("-" * 40)
-    sig_a, sig_b, granger_log = run_granger_test(merged, max_lag=4)
+    sig_a, sig_b, granger_log, gc_btc, gc_dark = run_granger_test(merged, max_lag=4)
     save_granger(granger_log)
+    from granger_causality import plot_granger
+    plot_granger(gc_btc, gc_dark, max_lag=4)
 
     # --------------------------------------------------------
     # STAGE 5: PCA
