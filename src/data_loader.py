@@ -3,6 +3,22 @@
 # PURPOSE: Load and clean both Excel files
 # This is the foundation — every other file depends on this
 # ============================================================
+"""
+data_loader.py
+
+Handles loading, cleaning and merging of:
+- Agora darknet marketplace listings (109,098 records)
+- Bitcoin OHLCV price data (553 daily observations)
+
+Key cleaning steps:
+- Extracts numeric price from '0.05 BTC' string format
+- Extracts numeric rating from '4.96/5' string format  
+- Parses mixed date formats
+- Removes zero-price and null records
+- Merges datasets on daily date overlap
+
+Returns clean dataframes ready for statistical analysis.
+"""
 
 import pandas as pd
 import numpy as np
