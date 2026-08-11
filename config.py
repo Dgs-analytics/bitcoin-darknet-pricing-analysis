@@ -1,3 +1,15 @@
+"""
+config.py
+
+Central configuration file for the Bitcoin Darknet Analysis project.
+All file paths, settings, and color palette variables are defined here
+to keep the codebase DRY (Don't Repeat Yourself) and maintainable.
+
+Usage:
+    import config
+    bg_color = config.BG_COLOR
+    data_dir = config.DATA_DIR
+"""
 # ============================================================
 # config.py
 # Central configuration — all paths and settings in one place
