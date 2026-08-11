@@ -29,3 +29,15 @@ OUTLIER_THRESHOLD_BTC = 100
 # Chart settings
 CHART_DPI = 180
 CHART_BG_COLOR = '#060D1F'
+# ── Chart color palette ──────────────────────────────────
+BG_COLOR      = '#060D1F'
+CARD_COLOR    = '#0B1829'
+TEXT_COLOR    = '#C8DFF0'
+SUBTEXT_COLOR = '#4A7A9B'
+GRID_COLOR    = '#0D1E35'
+CYAN          = '#4FC3F7'
+VIOLET        = '#9575CD'
+MINT          = '#4DB6AC'
+CORAL         = '#F06292'
+GOLD          = '#FFB74D'
+PINK          = '#FF69B4'

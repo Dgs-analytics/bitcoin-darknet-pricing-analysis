@@ -10,6 +10,7 @@ from statsmodels.tsa.api import VAR
 import sys
 import os
 import matplotlib.pyplot as plt
+import config
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from data_loader import load_agora, load_btc, merge_datasets
@@ -82,14 +83,14 @@ def plot_var(lag_results):
     import matplotlib.pyplot as plt
     import matplotlib.patches as mpatches
 
-    BG      = '#060D1F'
-    CARD    = '#0B1829'
-    TEXT    = '#C8DFF0'
-    SUBTEXT = '#4A7A9B'
-    GRID    = '#0D1E35'
-    CYAN    = '#4FC3F7'
-    CORAL   = '#F06292'
-    MINT    = '#4DB6AC'
+    BG      = config.BG_COLOR
+    CARD    = config.CARD_COLOR
+    TEXT    = config.TEXT_COLOR
+    SUBTEXT = config.SUBTEXT_COLOR
+    GRID    = config.GRID_COLOR
+    CYAN    = config.CYAN
+    CORAL   = config.CORAL
+    MINT    = config.MINT
 
     lags = list(range(0, 11))
 

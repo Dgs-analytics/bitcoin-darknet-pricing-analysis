@@ -11,6 +11,7 @@ from sklearn.decomposition import PCA
 import matplotlib.pyplot as plt
 import sys
 import os
+import config
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from data_loader import load_agora, load_btc
@@ -92,16 +93,16 @@ def plot_variance(pca):
     """Premium dashboard styled PCA visualization"""
     os.makedirs('outputs/charts', exist_ok=True)
 
-    BG      = '#060D1F'
-    CARD    = '#0A1628'
-    CYAN    = '#00F5FF'
-    VIOLET  = '#B44FFF'
-    MINT    = '#00FF9F'
-    CORAL   = '#FF6B6B'
-    PINK    = '#FF69B4'
-    TEXT    = '#E8F4FD'
-    SUBTEXT = '#5A8FAA'
-    GRID    = '#0F2040'
+    BG      = config.BG_COLOR
+    CARD    = config.CARD_COLOR
+    CYAN    = config.CYAN
+    VIOLET  = config.VIOLET
+    MINT    = config.MINT
+    CORAL   = config.CORAL
+    PINK    = config.PINK
+    TEXT    = config.TEXT_COLOR
+    SUBTEXT = config.SUBTEXT_COLOR
+    GRID    = config.GRID_COLOR
 
     components = [f'PC{i+1}' for i in range(5)]
     bar_colors = [CYAN, VIOLET, MINT, CORAL, PINK]

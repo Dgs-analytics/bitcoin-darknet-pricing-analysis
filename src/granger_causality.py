@@ -10,6 +10,9 @@ from statsmodels.tsa.stattools import grangercausalitytests
 import sys
 import os
 import matplotlib.pyplot as plt
+import config
+import warnings
+import matplotlib.patches as mpatches
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from data_loader import load_agora, load_btc, merge_datasets
@@ -50,8 +53,7 @@ def run_granger_test(merged_df, max_lag=4):
 
     import warnings
     with warnings.catch_warnings():
-     warnings.simplefilter("ignore")
-    gc_btc_to_dark = grangercausalitytests(
+     gc_btc_to_dark = grangercausalitytests(
         data[['d_listing', 'd_btc']],
         maxlag=max_lag,
         verbose=False
@@ -150,15 +152,15 @@ def plot_granger(gc_btc_to_dark, gc_dark_to_btc, max_lag=4):
     """Premium Granger causality visualization"""
     os.makedirs('outputs/charts', exist_ok=True)
 
-    BG      = '#060D1F'
-    CARD    = '#0B1829'
-    TEXT    = '#C8DFF0'
-    SUBTEXT = '#4A7A9B'
-    GRID    = '#0D1E35'
-    MINT    = '#4DB6AC'
-    CORAL   = '#F06292'
-    CYAN    = '#4FC3F7'
-    VIOLET  = '#9575CD'
+    BG      = config.BG_COLOR
+    CARD    = config.CARD_COLOR
+    TEXT    = config.TEXT_COLOR
+    SUBTEXT = config.SUBTEXT_COLOR
+    GRID    = config.GRID_COLOR
+    MINT    = config.MINT
+    CORAL   = config.CORAL
+    CYAN    = config.CYAN
+    VIOLET  = config.VIOLET
 
     lags = list(range(1, max_lag + 1))
 
@@ -255,7 +257,6 @@ def plot_granger(gc_btc_to_dark, gc_dark_to_btc, max_lag=4):
             spine.set_color(GRID)
             spine.set_linewidth(0.4)
 
-        import matplotlib.patches as mpatches
         legend_elements = [
             mpatches.Patch(color=MINT,
                            label='Significant (p < 0.05)',
