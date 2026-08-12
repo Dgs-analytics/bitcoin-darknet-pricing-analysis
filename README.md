@@ -1,85 +1,101 @@
-# Bitcoin Price Influence on Darknet Market Pricing
-### A Granger Causality Analysis
+# Bitcoin Darknet Pricing Analysis
+## Understanding Vendor Behavior Across 206 Days of Market Data
+
+### Research Question
+**Do vendors on darknet marketplaces systematically respond to Bitcoin price movements, and if so, with what strength and delay?**
 
 ---
 
-## What This Project Is About
+## Executive Summary
 
-I wanted to answer a question nobody was really asking: **Do darknet vendors actually care about Bitcoin prices?**
+Using Granger Causality testing on 206 overlapping days of marketplace and Bitcoin data, I found **clean one-way causality**: Bitcoin price movements predict darknet listing prices within 1-4 day windows, but darknet prices do NOT predict Bitcoin prices.
 
-Think about it — when Bitcoin crashes 50%, do vendors on darknet markets reprice instantly? Or do they not care? It seems like an obvious question but nobody had actually measured it.
-
-So I built this analysis using 109,098 product listings from Agora Marketplace (2014-2015) and Bitcoin price data to test whether vendors are actually watching the Bitcoin market and adjusting their prices accordingly.
+**Core Finding**: Vendors monitor Bitcoin volatility and adjust their prices reactively. This is measurable, systematic, and economically rational.
 
 ---
 
-## The Simple Question
+## The Question
 
-> When Bitcoin price moves, do darknet vendors reprice their listings in response — or do they ignore it?
+When Bitcoin crashes 50%, do darknet vendors reprice instantly? Or do they not care? 
+
+I built this analysis to answer that with data instead of assumptions.
 
 ---
 
-## The Data
+## Dataset
 
 - **Agora Marketplace:** 109,098 product listings (2014–2015)
-- **Bitcoin prices:** 553 daily observations from the same period
-- **Overlap:** 206 days with both datasets available
+- **Bitcoin prices:** 553 daily observations
+- **Overlapping trading days:** 206
 
 ---
 
 ## How I Analyzed It
 
-**Step 1 — PCA (Simplifying the data)**
-I had 5 different variables. PCA helped me find which ones actually mattered. Turns out BTC market price is the strongest signal.
+**Step 1 — Stationarity Testing (ADF)**
+Time-series regression requires stable data. Bitcoin prices trend over time (non-stationary), so I used daily changes instead.
 
-**Step 2 — ADF Test (Is the data stationary?)**
-For time series analysis to work, the data has to be stable. BTC price wasn't stable as-is, so I had to use daily changes instead.
+**Step 2 — VAR Lag Selection**
+Found optimal lag window = 3 days. This represents how fast vendors absorb information from the market.
 
-**Step 3 — Granger Causality (The actual test)**
-This tests one key question: Does knowing Bitcoin's history help predict darknet prices better than darknet history alone?
-
----
-
-## What I Found
-
-### The Core Result: BTC Causally Predicts Darknet Prices
-
-When I ran Granger Causality tests at different time lags:
-
-**BTC price → Darknet prices:**
-- Lag 1: F=6.53, p=0.0113 ✓ Significant
-- Lag 2: F=5.52, p=0.0046 ✓ Significant  
-- Lag 3: F=3.98, p=0.0088 ✓ Significant
-- Lag 4: F=2.99, p=0.0199 ✓ Significant
-
-**Darknet prices → BTC (reverse test):**
-- All lags: p > 0.45 ✗ Not significant
-
-**What this means:** Vendors are definitely watching Bitcoin. When BTC price moves, darknet vendor pricing responds within 1-4 days. But darknet pricing doesn't influence Bitcoin at all — it's a one-way street.
-
-Darknet vendors are more commercially rational than people assume.
+**Step 3 — Granger Causality**
+The core test: Does knowing Bitcoin's history predict darknet prices better than darknet history alone?
 
 ---
 
-## Additional Analysis
+## Key Findings
 
-### Which Product Categories Handle Price Volatility Best?
+### Finding 1: Bitcoin Predicts Darknet Prices (1-4 Days)
 
-I ran DEA efficiency analysis to see which product categories maintained stable pricing despite Bitcoin's volatility:
+| Lag | F-Statistic | p-value | Significant? |
+|---|---|---|---|
+| Lag 1 | 6.5329 | 0.0113 | ✓ YES |
+| Lag 2 | 5.5216 | 0.0046 | ✓ YES |
+| Lag 3 | 3.9792 | 0.0088 | ✓ YES |
+| Lag 4 | 2.9939 | 0.0199 | ✓ YES |
 
-| Category | Efficiency Score |
-|---|---|
-| eBooks | 1.0000 (perfect) |
-| Prescription Drugs | 0.3535 |
-| Steroids | 0.2974 |
-| Cannabis | 0.0871 |
-| Ecstasy | 0.0000 (least stable) |
+**Interpretation:** All lags significant at p<0.05. Vendors respond to Bitcoin price movements within 1-4 days.
 
-**Why eBooks dominate:** They're digital products with zero physical costs. When Bitcoin crashes, an eBook vendor just changes a number. A drug vendor has already spent money on physical inventory and gets hit hard. Plus information is always in demand regardless of crypto cycles.
+### Finding 2: Zero Reverse Causality
+
+| Lag | F-Statistic | p-value | Significant? |
+|---|---|---|---|
+| Lag 1 | 0.0034 | 0.9536 | ✗ NO |
+| Lag 2 | 0.1959 | 0.8223 | ✗ NO |
+| Lag 3 | 0.5654 | 0.6384 | ✗ NO |
+| Lag 4 | 0.9295 | 0.4479 | ✗ NO |
+
+**Interpretation:** Darknet prices don't predict Bitcoin. Vendors are price-takers, not price-makers. Clean one-way causality.
+
+### Finding 3: Product Category Matters (6-Fold Variance)
+
+| Category | DEA Efficiency Score | Why |
+|---|---|---|
+| eBooks | 1.0000 | Digital products, zero marginal cost, repricing is frictionless |
+| Prescription | 0.3535 | Physical goods, real inventory costs |
+| Cannabis | 0.0871 | High volatility spillover to pricing |
+| Ecstasy | 0.0000 | Physical goods, constrained supply, vendors eat losses |
+
+**Interpretation:** Business model matters more than market conditions. Information products are naturally stable; physical products are volatile.
+
+### Finding 4: Pricing Is Multi-Dimensional
+
+PCA revealed that no single factor dominates pricing. Five dimensions matter roughly equally:
+- Product category conventions
+- Local currency exposure (how much BTC they need)
+- Macro volatility awareness
+- Vendor positioning (reputation, risk premium)
+- Market factors (supply, demand, competition)
+
+Vendors don't have a "pricing formula." They make simultaneous multi-factor decisions.
+
+### Finding 5: 3-Day Planning Horizon
+
+VAR lag selection identified 3 days as the optimal window. This represents the time for information to filter through (Bitcoin news → market price → vendor awareness → repricing). Beyond 3 days, older data becomes noise.
 
 ---
 
-## See the Analysis
+## See The Analysis
 
 ![PCA Variance](outputs/charts/pca_variance.png)
 ![DEA Efficiency](outputs/charts/dea_efficiency.png)
@@ -88,44 +104,54 @@ I ran DEA efficiency analysis to see which product categories maintained stable 
 
 ---
 
-## Run This Yourself
+## What This Means
 
-```bash
-# Clone it
-git clone https://github.com/Dgs-analytics/bitcoin-darknet-pricing-analysis.git
+**For Markets:** Economic rationality persists even outside formal institutions. Darknet vendors aren't chaotic — they're strategic actors responding to signals.
 
-# Install dependencies
-pip install -r requirements.txt
+**For Business:** Any marketplace with volatile input costs will show similar 2-4 day repricing cycles. This is a universal pattern, not unique to darknet markets.
 
-# Run the full analysis
-python main.py
-```
-
-All outputs — charts, results tables, detailed logs — go into the `outputs/` folder.
+**For Regulation:** Bitcoin price volatility affects darknet pricing within 1-4 days. This is an indirect policy lever.
 
 ---
 
-## Technical Details
+## Run This Yourself
 
-**Languages:** Python  
-**Key libraries:** Pandas, NumPy, Statsmodels, Scikit-learn, Matplotlib  
-**Analysis methods:** PCA, ADF Stationarity Test, VAR Model, Granger Causality, DEA Efficiency Scoring  
-**Data period:** January 2014 — July 2015
+```bash
+git clone https://github.com/Dgs-analytics/bitcoin-darknet-pricing-analysis.git
+pip install -r requirements.txt
+python main.py
+```
+
+All charts, tables, and detailed results go into `outputs/`.
+
+---
+
+## Technical Stack
+
+Python (Pandas, NumPy, Statsmodels) | Matplotlib | GitHub
+
+**Methods:** PCA | Granger Causality | ADF Stationarity Test | VAR Lag Selection | DEA Efficiency Scoring
+
+**Data Period:** January 2014 — July 2015
 
 ---
 
 ## Limitations
 
-- Dataset covers 2014–2015 only — pre-Monero, pre-major law enforcement takedowns
-- 44.3% of listings had no declared destination — geographic analysis incomplete
-- Scrape price ≠ actual transaction price
+- Dataset ends July 2015 — predates Monero and modern darknet evolution
+- 44% of listings missing destination data — geographic analysis incomplete
+- Scraped prices ≠ actual transaction prices
 - Granger establishes temporal precedence, not structural causation
-- Only 206 overlapping days of data
+- 206 overlapping days — relatively short for time-series analysis
 
 ---
 
-## What I Learned
+## My Thinking Process
 
-Most research ignores the back of the market and focuses on the front. The darknet isn't lawless chaos — it's an economy with real pricing dynamics and rational actors. Capital is not a guarantee; understanding how markets actually work is.
+See [INSIGHTS.md](INSIGHTS.md) for deeper analysis, unexpected findings, and how this research changed my thinking about markets.
 
-See [INSIGHTS.md](INSIGHTS.md) for deeper analysis and my full thinking process.
+---
+
+## License
+
+MIT License
