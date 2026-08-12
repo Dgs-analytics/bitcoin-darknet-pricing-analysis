@@ -1,5 +1,5 @@
-# Bitcoin Darknet Pricing Analysis
-## Understanding Vendor Behavior Across 206 Days of Market Data
+#Bitcoin Price Influence on Darknet Market Pricing
+### A Granger Causality Analysis
 
 ### Research Question
 **Do vendors on darknet marketplaces systematically respond to Bitcoin price movements, and if so, with what strength and delay?**
