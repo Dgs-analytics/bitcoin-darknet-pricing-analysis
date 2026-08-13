@@ -150,6 +150,8 @@ Python (Pandas, NumPy, Statsmodels) | Matplotlib | GitHub
 
 See [INSIGHTS.md](INSIGHTS.md) for deeper analysis of unexpected findings and how this research shaped how I think about markets.
 
+## Contact [dgs.analytics@proton.me]
+
 ---
 
 ## License
