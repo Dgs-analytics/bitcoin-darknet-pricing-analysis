@@ -8,17 +8,17 @@
 
 ## Executive Summary
 
-Using Granger Causality testing on 206 overlapping days of marketplace and Bitcoin data, I found **clean one-way causality**: Bitcoin price movements predict darknet listing prices within 1-4 day windows, but darknet prices do NOT predict Bitcoin prices.
+I ran Granger Causality testing on 206 overlapping days of marketplace and Bitcoin data. Here's what I found: **Bitcoin price movements clearly predict darknet listing prices within 1-4 day windows, but darknet prices do NOT predict Bitcoin prices back.**
 
-**Core Finding**: Vendors monitor Bitcoin volatility and adjust their prices reactively. This is measurable, systematic, and economically rational.
+**The core insight**: Vendors actively monitor Bitcoin volatility and adjust their prices in response. It happens consistently, it's statistically measurable, and it makes economic sense.
 
 ---
 
 ## The Question
 
-When Bitcoin crashes 50%, do darknet vendors reprice instantly? Or do they not care? 
+When Bitcoin crashes 50%, do darknet vendors panic and reprice everything right away? Or do they just ignore it and keep things as is?
 
-I built this analysis to answer that with data instead of assumptions.
+I decided to answer that with actual data instead of guessing.
 
 ---
 
@@ -33,13 +33,13 @@ I built this analysis to answer that with data instead of assumptions.
 ## How I Analyzed It
 
 **Step 1 — Stationarity Testing (ADF)**
-Time-series regression requires stable data. Bitcoin prices trend over time (non-stationary), so I used daily changes instead.
+Time-series analysis works best with stable data. Bitcoin prices trend over time (non-stationary), so I worked with daily changes instead of raw prices.
 
 **Step 2 — VAR Lag Selection**
-Found optimal lag window = 3 days. This represents how fast vendors absorb information from the market.
+I tested different time windows and found 3 days was optimal. This tells me how quickly vendors absorb market information and act on it.
 
 **Step 3 — Granger Causality**
-The core test: Does knowing Bitcoin's history predict darknet prices better than darknet history alone?
+The key question: Does knowing Bitcoin's price history help me predict darknet prices better than knowing just darknet prices alone?
 
 ---
 
@@ -54,7 +54,7 @@ The core test: Does knowing Bitcoin's history predict darknet prices better than
 | Lag 3 | 3.9792 | 0.0088 | ✓ YES |
 | Lag 4 | 2.9939 | 0.0199 | ✓ YES |
 
-**Interpretation:** All lags significant at p<0.05. Vendors respond to Bitcoin price movements within 1-4 days.
+**Interpretation:** All lags are statistically significant at p<0.05. Vendors respond to Bitcoin price movements within 1-4 days.
 
 ### Finding 2: Zero Reverse Causality
 
@@ -65,33 +65,33 @@ The core test: Does knowing Bitcoin's history predict darknet prices better than
 | Lag 3 | 0.5654 | 0.6384 | ✗ NO |
 | Lag 4 | 0.9295 | 0.4479 | ✗ NO |
 
-**Interpretation:** Darknet prices don't predict Bitcoin. Vendors are price-takers, not price-makers. Clean one-way causality.
+**Interpretation:** Darknet prices don't predict Bitcoin. Vendors are price-takers, not price-makers. This is clean, one-way causality.
 
 ### Finding 3: Product Category Matters (6-Fold Variance)
 
 | Category | DEA Efficiency Score | Why |
 |---|---|---|
-| eBooks | 1.0000 | Digital products, zero marginal cost, repricing is frictionless |
-| Prescription | 0.3535 | Physical goods, real inventory costs |
-| Cannabis | 0.0871 | High volatility spillover to pricing |
-| Ecstasy | 0.0000 | Physical goods, constrained supply, vendors eat losses |
+| eBooks | 1.0000 | Digital products with zero marginal cost, repricing is easy |
+| Prescription | 0.3535 | Physical goods with real inventory costs |
+| Cannabis | 0.0871 | High volatility spillover creates pricing pressure |
+| Ecstasy | 0.0000 | Physical goods with constrained supply, vendors absorb losses |
 
-**Interpretation:** Business model matters more than market conditions. Information products are naturally stable; physical products are volatile.
+**Interpretation:** What you're selling matters more than external market conditions. Digital products price easily; physical products don't.
 
 ### Finding 4: Pricing Is Multi-Dimensional
 
-PCA revealed that no single factor dominates pricing. Five dimensions matter roughly equally:
+PCA showed that no single factor dominates how vendors price. Five dimensions all matter about equally:
 - Product category conventions
-- Local currency exposure (how much BTC they need)
+- Local currency exposure (how much Bitcoin they need to hold)
 - Macro volatility awareness
 - Vendor positioning (reputation, risk premium)
 - Market factors (supply, demand, competition)
 
-Vendors don't have a "pricing formula." They make simultaneous multi-factor decisions.
+Vendors don't follow one pricing formula. They're juggling multiple considerations at once.
 
 ### Finding 5: 3-Day Planning Horizon
 
-VAR lag selection identified 3 days as the optimal window. This represents the time for information to filter through (Bitcoin news → market price → vendor awareness → repricing). Beyond 3 days, older data becomes noise.
+VAR lag selection pointed to 3 days as the optimal window. This represents how long it takes for information to flow through the system: Bitcoin news hits the market, vendors become aware, they reprice. After 3 days, older Bitcoin data becomes just noise.
 
 ---
 
@@ -106,11 +106,11 @@ VAR lag selection identified 3 days as the optimal window. This represents the t
 
 ## What This Means
 
-**For Markets:** Economic rationality persists even outside formal institutions. Darknet vendors aren't chaotic — they're strategic actors responding to signals.
+**For Markets:** Economic rationality exists outside formal institutions too. Darknet vendors aren't chaotic or irrational — they're strategic actors who respond to market signals.
 
-**For Business:** Any marketplace with volatile input costs will show similar 2-4 day repricing cycles. This is a universal pattern, not unique to darknet markets.
+**For Business:** Any marketplace with volatile input costs shows similar 2-4 day repricing cycles. This isn't unique to darknet markets; it's a universal pattern.
 
-**For Regulation:** Bitcoin price volatility affects darknet pricing within 1-4 days. This is an indirect policy lever.
+**For Regulation:** Bitcoin price volatility affects darknet pricing within days. That represents an indirect policy lever if ever needed.
 
 ---
 
@@ -122,7 +122,7 @@ pip install -r requirements.txt
 python main.py
 ```
 
-All charts, tables, and detailed results go into `outputs/`.
+All charts, tables, and detailed results end up in `outputs/`.
 
 ---
 
@@ -138,17 +138,17 @@ Python (Pandas, NumPy, Statsmodels) | Matplotlib | GitHub
 
 ## Limitations
 
-- Dataset ends July 2015 — predates Monero and modern darknet evolution
-- 44% of listings missing destination data — geographic analysis incomplete
-- Scraped prices ≠ actual transaction prices
-- Granger establishes temporal precedence, not structural causation
-- 206 overlapping days — relatively short for time-series analysis
+- Dataset ends July 2015 — predates Monero and how darknet markets evolved since then
+- 44% of listings missing destination data — geographic analysis fell short
+- Scraped prices on websites aren't the same as actual transaction prices
+- Granger Causality shows timing precedence, not the actual mechanism behind it
+- 206 overlapping days is short for time-series analysis — ideally I'd have 2-3 years
 
 ---
 
 ## My Thinking Process
 
-See [INSIGHTS.md](INSIGHTS.md) for deeper analysis, unexpected findings, and how this research changed my thinking about markets.
+See [INSIGHTS.md](INSIGHTS.md) for deeper analysis of unexpected findings and how this research shaped how I think about markets.
 
 ---
 
