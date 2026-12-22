@@ -1,4 +1,4 @@
-#Bitcoin Price Influence on Darknet Market Pricing
+# Bitcoin Price Influence on Darknet Market Pricing
 ### A Granger Causality Analysis
 
 ### Research Question
